@@ -1,5 +1,6 @@
 package com.umc.linkyou.domain;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,6 +11,7 @@ import com.umc.linkyou.domain.classification.Domain;
 import com.umc.linkyou.domain.classification.Emotion;
 import com.umc.linkyou.domain.classification.Situation;
 import com.umc.linkyou.domain.common.BaseEntity;
+import com.umc.linkyou.domain.enums.PageType;
 import com.umc.linkyou.domain.mapping.LinkuKeyword;
 import com.umc.linkyou.domain.mapping.UsersLinku;
 
@@ -58,7 +60,7 @@ public class Linku extends BaseEntity {
     @Column(name = "total_view_count", nullable = false)
     private long totalViewCount = 0L;
 
-    // ai 캐시용 감정
+    // AI 캐시용 감정
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "emotion_id", nullable = false)
     private Emotion emotion;
@@ -82,6 +84,28 @@ public class Linku extends BaseEntity {
 
     public void updateTitle(String title) {
         this.title = title;
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "page_type", length = 20)
+    private PageType pageType;
+
+    @Column(name = "page_type_checked_at")
+    private LocalDateTime pageTypeCheckedAt;
+
+    public void updatePageType(PageType pageType, LocalDateTime checkedAt) {
+        this.pageType = pageType;
+        this.pageTypeCheckedAt = checkedAt;
+    }
+
+    public boolean isSummarizable() {
+        return pageType == null || pageType == PageType.CONTENT;
+    }
+
+    public boolean needsPageTypeRecheck(LocalDateTime threshold) {
+        return !isSummarizable()
+                && pageTypeCheckedAt != null
+                && pageTypeCheckedAt.isBefore(threshold);
     }
 
     public void updateEmotion(Emotion emotion) {

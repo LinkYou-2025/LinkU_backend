@@ -29,6 +29,7 @@ public interface AiArticleApi {
                     - 분석이 완료되면 `LINK_SUMMARY_COMPLETE` 알림이 발송됩니다.
 
                    - 크롤링 대상 사이트의 robots.txt가 크롤링을 금지하는 경우 403(`CRAWLER4031`)이 반환되며, 이 경우 재시도해도 결과는 같습니다.
+                    - 링크 저장 시 로그인 필요/삭제된 글/유료 구독 등 실제 콘텐츠가 아닌 화면으로 판별된 링크는 400(`AIARTICLE4001`)이 반환되며, 재시도해도 결과는 같습니다.
                     - 그 외 크롤링 자체가 실패(네트워크 오류, 파싱 실패 등)하거나 Gemini 응답이 예상 형식이 아닌 경우 500이 반환될 수 있습니다. 이런 경우는 일시적인 문제일 수 있으니 API를 다시 요청해 보세요.
                     """)
     @ApiSuccessCode(SuccessStatus._OK)
@@ -43,7 +44,8 @@ public interface AiArticleApi {
                 AiArticleErrorStatus._AI_PARSE_ERROR,
                 AiArticleErrorStatus._AI_INVALID_RESPONSE,
                 AiArticleErrorStatus._CONTENT_EXTRACTION_FAILED,
-                AiArticleErrorStatus._CONTENT_EXTRACTION_PROHIBITED
+                AiArticleErrorStatus._CONTENT_EXTRACTION_PROHIBITED,
+                AiArticleErrorStatus._NOT_SUMMARIZABLE_PAGE
             })
     @PostMapping("/aiarticle/{userLinkuId}")
     ApiResponse<AiArticleResponseDTO.AiArticleResultDTO> saveOrGetAiArticle(
